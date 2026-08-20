@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#030507">
+<title>XYZ tvOS</title>
+
+<style>
+:root {
+    --bg: #030507;
+    --bg-elevated: #0a0e14;
+    --panel: rgba(16, 22, 32, 0.75);
+    --panel-hover: rgba(28, 38, 52, 0.9);
+    --panel-active: #1a2535;
+
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.14);
+
+    --text: #f0f4f8;
+    --muted: #8a96a8;
+    --muted-2: #5f6b7a;
+
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --green: #34d399;
+    --red: #f87171;
+
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow: 0 24px 60px rgba(0,0,0,0.5);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family:
+        "Inter",
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+.app-card:focus-visible,
+.home-app:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* =========================
+   SHELL
+========================= */
+
+#app {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 80px;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 5vw;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(3,5,7,0.95) 0%,
+            rgba(3,5,7,0.6) 70%,
+            transparent
+        );
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.3px;
+}
+
+.logo span {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.main-nav {
+    display: flex;
+    gap: 6px;
+    margin-left: 40px;
+}
+
+.nav-button {
+    padding: 11px 18px;
+    border-radius: 12px;
+
+    color: var(--muted);
+    font-weight: 560;
+    font-size: 15px;
+
+    transition:
+        background 0.18s var(--ease),
+        color 0.18s var(--ease),
+        transform 0.18s var(--ease);
+}
+
+.nav-button:hover,
+.nav-button:focus {
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+}
+
+.nav-button.active {
+    background: rgba(255,255,255,0.11);
+    color: #fff;
+}
+
+.header-right {
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-button {
+    padding: 10px 14px;
+    border-radius: 11px;
+
+    color: var(--muted);
+    font-weight: 520;
+    font-size: 14.5px;
+
+    transition:
+        background 0.18s var(--ease),
+        color 0.18s var(--ease);
+}
+
+.header-button:hover,
+.header-button:focus {
+    color: #fff;
+    background: rgba(255,255,255,0.07);
+}
+
+.profile {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(135deg, #3b82f6, #7c3aed);
+
+    font-weight: 750;
+
+    display: grid;
+    place-items: center;
+
+    margin-left: 6px;
+
+    transition: transform 0.2s var(--ease);
+}
+
+.profile:hover,
+.profile:focus {
+    transform: scale(1.07);
+}
+
+/* =========================
+   PAGES
+========================= */
+
+.page {
+    position: absolute;
+    inset: 0;
+
+    padding: 115px 5vw 55px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transform: translateY(10px);
+
+    transition:
+        opacity 0.3s var(--ease),
+        transform 0.3s var(--ease),
+        visibility 0.3s;
+
+    background:
+        radial-gradient(
+            ellipse at 80% 0%,
+            rgba(59,130,246,0.14),
+            transparent 45%
+        ),
+        var(--bg);
+}
+
+.page.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.page::-webkit-scrollbar {
+    width: 8px;
+}
+
+.page::-webkit-scrollbar-thumb {
+    background: #2a3445;
+    border-radius: 20px;
+}
+
+.title {
+    font-size: clamp(32px, 4.6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1.8px;
+    line-height: 1.1;
+}
+
+.subtitle {
+    margin: 10px 0 30px;
+
+    color: var(--muted);
+
+    max-width: 640px;
+
+    line-height: 1.55;
+    font-size: 15.5px;
+}
+
+/* =========================
+   HOME
+========================= */
+
+#homePage {
+    padding: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 75% 25%,
+            rgba(59,130,246,0.28),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 15% 90%,
+            rgba(124,58,237,0.1),
+            transparent 30%
+        ),
+        var(--bg);
+}
+
+.hero {
+    position: absolute;
+
+    left: 5.5vw;
+    top: 19vh;
+
+    width: min(600px, 82vw);
+}
+
+.eyebrow {
+    color: var(--muted);
+
+    text-transform: uppercase;
+    letter-spacing: 2.6px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hero h1 {
+    margin: 14px 0 18px;
+
+    font-size: clamp(46px, 6.5vw, 80px);
+    line-height: 0.95;
+
+    letter-spacing: -3.8px;
+
+    font-weight: 850;
+}
+
+.hero p {
+    color: #a0adbd;
+
+    font-size: 17px;
+    line-height: 1.6;
+
+    max-width: 520px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 28px;
+}
+
+.primary-button,
+.secondary-button {
+    border-radius: 14px;
+
+    padding: 14px 24px;
+
+    font-weight: 700;
+    font-size: 15px;
+
+    transition:
+        background 0.18s var(--ease),
+        transform 0.18s var(--ease);
+}
+
+.primary-button {
+    background: #fff;
+    color: #000;
+}
+
+.primary-button:hover,
+.primary-button:focus {
+    background: #e8eef7;
+    transform: translateY(-2px);
+}
+
+.secondary-button {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+}
+
+.secondary-button:hover,
+.secondary-button:focus {
+    background: rgba(255,255,255,0.14);
+}
+
+.home-section {
+    position: absolute;
+
+    left: 5vw;
+    right: 5vw;
+    bottom: 32px;
+}
+
+.home-section h2 {
+    font-size: 18px;
+    font-weight: 700;
+
+    margin-bottom: 14px;
+
+    color: #d4dce8;
+}
+
+.home-app-row {
+    display: flex;
+    gap: 14px;
+
+    overflow-x: auto;
+
+    padding-bottom: 8px;
+
+    scrollbar-width: none;
+}
+
+.home-app-row::-webkit-scrollbar {
+    display: none;
+}
+
+.home-app {
+    flex: 0 0 172px;
+
+    height: 100px;
+
+    border-radius: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+
+    font-weight: 750;
+    font-size: 15.5px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    transition:
+        transform 0.22s var(--ease),
+        box-shadow 0.22s var(--ease);
+
+    box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+}
+
+.home-app:hover,
+.home-app:focus {
+    transform: scale(1.06);
+
+    box-shadow:
+        0 16px 40px rgba(0,0,0,0.4);
+}
+
+/* =========================
+   APP GRID
+========================= */
+
+.app-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fill, minmax(240px, 1fr));
+
+    gap: 18px;
+}
+
+.app-card {
+    min-height: 260px;
+
+    padding: 22px;
+
+    background: var(--panel);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    display: flex;
+    flex-direction: column;
+
+    backdrop-filter: blur(20px);
+
+    transition:
+        transform 0.22s var(--ease),
+        background 0.22s,
+        border-color 0.22s,
+        box-shadow 0.22s;
+}
+
+.app-card:hover,
+.app-card:focus {
+    background: var(--panel-hover);
+
+    transform: translateY(-5px);
+
+    border-color: var(--border-hover);
+
+    box-shadow: var(--shadow);
+}
+
+.app-icon {
+    width: 64px;
+    height: 64px;
+
+    border-radius: 18px;
+
+    display: grid;
+    place-items: center;
+
+    font-size: 26px;
+    font-weight: 800;
+
+    margin-bottom: 18px;
+
+    box-shadow:
+        0 8px 22px rgba(0,0,0,0.35);
+}
+
+.app-name {
+    font-size: 19px;
+    font-weight: 750;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-category {
+    margin-top: 4px;
+
+    color: var(--muted-2);
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+
+    font-weight: 650;
+}
+
+.app-description {
+    margin-top: 10px;
+
+    color: var(--muted);
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    flex: 1;
+}
+
+.app-actions {
+    display: flex;
+    gap: 8px;
+
+    margin-top: 18px;
+}
+
+.app-action {
+    flex: 1;
+
+    padding: 12px;
+
+    border-radius: 12px;
+
+    background: var(--accent);
+
+    font-weight: 700;
+    font-size: 14px;
+
+    transition: background 0.18s var(--ease);
+}
+
+.app-action:hover,
+.app-action:focus {
+    background: #2563eb;
+}
+
+.app-action.remove {
+    background: rgba(248,113,113,0.12);
+    color: var(--red);
+}
+
+.app-action.remove:hover,
+.app-action.remove:focus {
+    background: rgba(248,113,113,0.2);
+}
+
+.badge {
+    display: inline-block;
+
+    margin-top: 10px;
+
+    padding: 4px 9px;
+
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.3px;
+
+    background: rgba(52,211,153,0.14);
+    color: var(--green);
+}
+
+/* =========================
+   FILTERS
+========================= */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    margin-bottom: 24px;
+}
+
+.filter-btn {
+    padding: 9px 16px;
+
+    border-radius: 999px;
+
+    background: rgba(255,255,255,0.04);
+
+    border: 1px solid var(--border);
+
+    color: var(--muted);
+
+    font-size: 13.5px;
+    font-weight: 600;
+
+    transition:
+        background 0.18s var(--ease),
+        border-color 0.18s var(--ease),
+        color 0.18s var(--ease);
+}
+
+.filter-btn:hover,
+.filter-btn:focus {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+}
+
+.filter-btn.active {
+    background: var(--accent-soft);
+
+    border-color:
+        rgba(59,130,246,0.45);
+
+    color: #fff;
+}
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty {
+    padding: 32px;
+
+    border-radius: 18px;
+
+    background: var(--panel);
+
+    border: 1px solid var(--border);
+
+    color: var(--muted);
+
+    text-align: center;
+
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* =========================
+   SETTINGS
+========================= */
+
+.settings-layout {
+    display: grid;
+
+    grid-template-columns: 240px minmax(0,1fr);
+
+    gap: 22px;
+}
+
+.settings-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.settings-menu button {
+    text-align: left;
+
+    padding: 15px 18px;
+
+    border-radius: 14px;
+
+    background: var(--panel);
+
+    color: var(--muted);
+
+    font-weight: 560;
+    font-size: 15px;
+
+    transition:
+        background 0.18s var(--ease),
+        color 0.18s var(--ease);
+}
+
+.settings-menu button:hover,
+.settings-menu button:focus {
+    color: #fff;
+    background: var(--panel-hover);
+}
+
+.settings-menu button.active {
+    color: #fff;
+    background: var(--panel-active);
+}
+
+.settings-panel {
+    min-width: 0;
+
+    padding: 30px;
+
+    background: var(--panel);
+
+    border: 1px solid var(--border);
+
+    border-radius: 22px;
+
+    backdrop-filter: blur(20px);
+}
+
+.settings-panel h2 {
+    font-size: 24px;
+
+    margin-bottom: 8px;
+
+    font-weight: 750;
+}
+
+.setting-description {
+    color: var(--muted);
+
+    line-height: 1.55;
+
+    margin-bottom: 22px;
+
+    font-size: 14.5px;
+}
+
+.info-block {
+    padding: 16px 18px;
+
+    border-radius: 14px;
+
+    background: var(--bg-elevated);
+
+    color: var(--muted);
+
+    margin-bottom: 12px;
+
+    font-size: 14.5px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.info-block strong {
+    color: #fff;
+
+    display: block;
+
+    margin-bottom: 5px;
+
+    font-weight: 650;
+}
+
+/* =========================
+   DISPLAY
+========================= */
+
+.display-preview {
+    width: min(800px, 100%);
+
+    aspect-ratio: 16/9;
+
+    margin: 20px auto 28px;
+
+    border: 3px solid #2c3a4e;
+
+    border-radius: 16px;
+
+    background:
+        radial-gradient(
+            circle at 50% 30%,
+            #1a3a5c,
+            #060d16 70%
+        );
+
+    display: grid;
+    place-items: center;
+
+    transition:
+        transform 0.35s var(--ease);
+}
+
+.preview-resolution {
+    font-size: clamp(26px, 4.4vw, 50px);
+
+    font-weight: 800;
+
+    letter-spacing: -1.6px;
+}
+
+.preview-label {
+    margin-top: 7px;
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    text-align: center;
+}
+
+.resolution-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(145px, 1fr));
+
+    gap: 10px;
+}
+
+.resolution-button {
+    border: 1px solid var(--border);
+
+    border-radius: 14px;
+
+    background: var(--bg-elevated);
+
+    padding: 16px;
+
+    text-align: left;
+
+    transition:
+        background 0.18s var(--ease),
+        border-color 0.18s var(--ease);
+}
+
+.resolution-button:hover,
+.resolution-button:focus,
+.resolution-button.active {
+    background: #152a48;
+    border-color: var(--accent);
+}
+
+.resolution-button strong {
+    display: block;
+
+    font-size: 15px;
+}
+
+.resolution-button small {
+    color: var(--muted);
+
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 13px;
+}
+
+/* =========================
+   MODALS
+========================= */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+
+    z-index: 500;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0,0,0,0.75);
+
+    backdrop-filter: blur(18px);
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal {
+    width: min(660px, 95vw);
+
+    max-height: 88vh;
+
+    overflow-y: auto;
+
+    padding: 28px;
+
+    border-radius: 24px;
+
+    border:
+        1px solid rgba(255,255,255,0.09);
+
+    background: #0f151e;
+
+    box-shadow:
+        0 36px 100px rgba(0,0,0,0.6);
+}
+
+.modal h2 {
+    margin-bottom: 6px;
+
+    font-size: 22px;
+}
+
+.modal-input {
+    width: 100%;
+
+    padding: 14px 16px;
+
+    border-radius: 13px;
+
+    border:
+        1px solid rgba(255,255,255,0.1);
+
+    background: #080b10;
+
+    color: #fff;
+
+    margin-top: 8px;
+    margin-bottom: 6px;
+
+    font-size: 15px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 20px;
+
+    flex-wrap: wrap;
+}
+
+/* =========================
+   TV KEYBOARD
+========================= */
+
+.keyboard {
+    margin-top: 16px;
+}
+
+.key-row {
+    display: flex;
+
+    gap: 6px;
+
+    margin-bottom: 6px;
+}
+
+.key {
+    flex: 1;
+
+    height: 46px;
+
+    border:
+        1px solid rgba(255,255,255,0.06);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255,255,255,0.06);
+
+    font-weight: 620;
+
+    font-size: 14.5px;
+
+    transition:
+        background 0.12s;
+}
+
+.key:hover,
+.key:focus {
+    background:
+        rgba(255,255,255,0.12);
+}
+
+.key.wide {
+    flex: 2.3;
+}
+
+/* =========================
+   SEARCH
+========================= */
+
+.search-results {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    margin-top: 16px;
+
+    max-height: 340px;
+
+    overflow-y: auto;
+}
+
+.search-result {
+    background:
+        rgba(255,255,255,0.05);
+
+    border-radius: 13px;
+
+    padding: 14px 16px;
+
+    text-align: left;
+
+    transition:
+        background 0.15s;
+}
+
+.search-result:hover,
+.search-result:focus {
+    background:
+        rgba(255,255,255,0.09);
+}
+
+.search-result strong {
+    font-size: 15.5px;
+}
+
+.search-result small {
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast {
+    position: fixed;
+
+    z-index: 900;
+
+    left: 50%;
+    bottom: 32px;
+
+    transform:
+        translate(-50%, 28px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    background: #1a2330;
+
+    border:
+        1px solid rgba(255,255,255,0.1);
+
+    border-radius: 14px;
+
+    padding: 14px 22px;
+
+    font-weight: 560;
+
+    font-size: 14.5px;
+
+    transition:
+        opacity 0.25s,
+        transform 0.25s;
+
+    box-shadow:
+        0 16px 48px rgba(0,0,0,0.45);
+}
+
+.toast.show {
+    opacity: 1;
+
+    transform:
+        translate(-50%, 0);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+    .main-nav {
+        display: none;
+    }
+
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-menu {
+        flex-direction: row;
+
+        overflow-x: auto;
+
+        padding-bottom: 4px;
+
+        gap: 8px;
+    }
+
+    .settings-menu button {
+        flex: 0 0 auto;
+    }
+
+    .hero {
+        top: 16vh;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        padding: 0 18px;
+    }
+
+    .header-button {
+        display: none;
+    }
+
+    .page {
+        padding: 100px 18px 40px;
+    }
+
+    .hero {
+        left: 6vw;
+        width: 88vw;
+    }
+
+    .hero h1 {
+        font-size: 44px;
+        letter-spacing: -2.6px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .home-section {
+        left: 18px;
+        right: 18px;
+    }
+
+    .home-app {
+        flex-basis: 142px;
+        height: 90px;
+    }
+
+    .app-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<header class="header">
+
+    <div class="logo">
+        XYZ <span>tvOS</span>
+    </div>
+
+    <nav class="main-nav" aria-label="Main navigation">
+
+        <button class="nav-button active" data-page="home">
+            Home
+        </button>
+
+        <button class="nav-button" data-page="apps">
+            My Apps
+        </button>
+
+        <button class="nav-button" data-page="store">
+            App Store
+        </button>
+
+        <button class="nav-button" data-page="settings">
+            Settings
+        </button>
+
+    </nav>
+
+    <div class="header-right">
+
+        <button class="header-button" id="searchButton">
+            Search
+        </button>
+
+        <button class="header-button" id="wifiHeaderButton">
+            Wi-Fi
+        </button>
+
+        <button class="profile" id="profileButton" aria-label="Profile">
+            X
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- =========================
+     HOME
+========================= -->
+
+<main id="homePage" class="page active">
+
+    <section class="hero">
+
+        <div class="eyebrow">
+            XYZ tvOS
+        </div>
+
+        <h1>
+            Your TV.<br>
+            Your way.
+        </h1>
+
+        <p>
+            A clean, fast TV interface for large screens and Raspberry Pi.
+            Launch real web apps and manage everything from one place.
+        </p>
+
+        <div class="actions">
+
+            <button class="primary-button" id="homeStoreButton">
+                Open App Store
+            </button>
+
+            <button class="secondary-button" id="homeSettingsButton">
+                Settings
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="home-section">
+
+        <h2>
+            My Apps
+        </h2>
+
+        <div class="home-app-row" id="homeApps"></div>
+
+    </section>
+
+</main>
+
+
+<!-- =========================
+     MY APPS
+========================= -->
+
+<main id="appsPage" class="page">
+
+    <h1 class="title">
+        My Apps
+    </h1>
+
+    <p class="subtitle">
+        Apps installed on this device. Open or remove them anytime.
+    </p>
+
+    <div class="app-grid" id="installedGrid"></div>
+
+</main>
+
+
+<!-- =========================
+     APP STORE
+========================= -->
+
+<main id="storePage" class="page">
+
+    <h1 class="title">
+        App Store
+    </h1>
+
+    <p class="subtitle">
+        Browse and install real web applications.
+        Everything is data-driven.
+    </p>
+
+    <div class="filters" id="storeFilters"></div>
+
+    <div class="app-grid" id="storeGrid"></div>
+
+</main>
+
+
+<!-- =========================
+     SETTINGS
+========================= -->
+
+<main id="settingsPage" class="page">
+
+    <h1 class="title">
+        Settings
+    </h1>
+
+    <p class="subtitle">
+        Configure your XYZ tvOS experience.
+    </p>
+
+    <div class="settings-layout">
+
+        <aside class="settings-menu">
+
+            <button class="active" data-setting="network">
+                Network
+            </button>
+
+            <button data-setting="display">
+                Display
+            </button>
+
+            <button data-setting="system">
+                System
+            </button>
+
+            <button data-setting="about">
+                About
+            </button>
+
+        </aside>
+
+        <section
+            class="settings-panel"
+            id="settingsPanel">
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =========================
+     WIFI MODAL
+========================= -->
+
+<div class="modal-backdrop" id="wifiModal">
+
+    <div class="modal">
+
+        <h2 id="wifiModalTitle">
+            Connect to Wi-Fi
+        </h2>
+
+        <p
+            class="setting-description"
+            id="wifiModalDescription">
+        </p>
+
+        <label
+            for="wifiPassword"
+            style="font-size:13px;color:var(--muted)">
+            Password
+        </label>
+
+        <input
+            id="wifiPassword"
+            class="modal-input"
+            type="password"
+            autocomplete="off"
+            placeholder="Enter Wi-Fi password">
+
+        <div
+            class="keyboard"
+            id="tvKeyboard">
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                class="secondary-button"
+                id="clearWifiPassword">
+                Clear
+            </button>
+
+            <button
+                class="primary-button"
+                id="connectWifiButton">
+                Connect
+            </button>
+
+            <button
+                class="secondary-button"
+                id="closeWifiButton">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     SEARCH MODAL
+========================= -->
+
+<div class="modal-backdrop" id="searchModal">
+
+    <div class="modal">
+
+        <h2>
+            Search
+        </h2>
+
+        <input
+            id="searchInput"
+            class="modal-input"
+            type="search"
+            autocomplete="off"
+            placeholder="Search applications…">
+
+        <div
+            class="search-results"
+            id="searchResults">
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                class="secondary-button"
+                id="closeSearchButton">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite">
+</div>
+
+</div>
+
+
+<script>
+"use strict";
+
+/* ============================================================
+   APPLICATION DATA
+============================================================ */
+
+const APP_CATALOG = [
+    {
+        id: "youtube",
+        name: "YouTube",
+        category: "Video",
+        description: "Watch videos, channels and live streams.",
+        url: "https://www.youtube.com/",
+        color: "#ff0000"
+    },
+    {
+        id: "twitch",
+        name: "Twitch",
+        category: "Video",
+        description: "Live streams and gaming content.",
+        url: "https://www.twitch.tv/",
+        color: "#9146ff"
+    },
+    {
+        id: "netflix",
+        name: "Netflix",
+        category: "Video",
+        description: "Movies and TV series streaming.",
+        url: "https://www.netflix.com/",
+        color: "#e50914"
+    },
+    {
+        id: "spotify",
+        name: "Spotify",
+        category: "Music",
+        description: "Music and podcasts.",
+        url: "https://open.spotify.com/",
+        color: "#1ed760"
+    },
+    {
+        id: "soundcloud",
+        name: "SoundCloud",
+        category: "Music",
+        description: "Discover and stream audio.",
+        url: "https://soundcloud.com/",
+        color: "#ff5500"
+    },
+    {
+        id: "wikipedia",
+        name: "Wikipedia",
+        category: "Education",
+        description: "The free encyclopedia.",
+        url: "https://www.wikipedia.org/",
+        color: "#222222"
+    },
+    {
+        id: "archive",
+        name: "Internet Archive",
+        category: "Education",
+        description: "Books, media and archives.",
+        url: "https://archive.org/",
+        color: "#303030"
+    },
+    {
+        id: "ted",
+        name: "TED",
+        category: "Education",
+        description: "Talks and ideas worth spreading.",
+        url: "https://www.ted.com/",
+        color: "#e62b1e"
+    },
+    {
+        id: "khan",
+        name: "Khan Academy",
+        category: "Education",
+        description: "Free courses and lessons.",
+        url: "https://www.khanacademy.org/",
+        color: "#14bf96"
+    },
+    {
+        id: "github",
+        name: "GitHub",
+        category: "Technology",
+        description: "Code and software projects.",
+        url: "https://github.com/",
+        color: "#171b21"
+    },
+    {
+        id: "stackoverflow",
+        name: "Stack Overflow",
+        category: "Technology",
+        description: "Programming Q&A.",
+        url: "https://stackoverflow.com/",
+        color: "#f48024"
+    },
+    {
+        id: "itch",
+        name: "itch.io",
+        category: "Games",
+        description: "Independent games.",
+        url: "https://itch.io/",
+        color: "#fa5c5c"
+    },
+    {
+        id: "nasa",
+        name: "NASA",
+        category: "Science",
+        description: "Space missions and science.",
+        url: "https://www.nasa.gov/",
+        color: "#0b3d91"
+    },
+    {
+        id: "duckduckgo",
+        name: "DuckDuckGo",
+        category: "Web",
+        description: "Private web search.",
+        url: "https://duckduckgo.com/",
+        color: "#de5833"
+    },
+    {
+        id: "reddit",
+        name: "Reddit",
+        category: "Web",
+        description: "Communities and discussions.",
+        url: "https://www.reddit.com/",
+        color: "#ff4500"
+    }
+];
+
+const RESOLUTIONS = [
+    {
+        name: "1080p",
+        width: 1920,
+        height: 1080
+    },
+    {
+        name: "1440p",
+        width: 2560,
+        height: 1440
+    },
+    {
+        name: "4K UHD",
+        width: 3840,
+        height: 2160
+    },
+    {
+        name: "5K",
+        width: 5120,
+        height: 2880
+    },
+    {
+        name: "6K",
+        width: 6144,
+        height: 3456
+    },
+    {
+        name: "8K UHD",
+        width: 7680,
+        height: 4320
+    }
+];
+
+const KEYBOARD_ROWS = [
+    ["1","2","3","4","5","6","7","8","9","0"],
+    ["Q","W","E","R","T","Y","U","I","O","P"],
+    ["A","S","D","F","G","H","J","K","L"],
+    ["Z","X","C","V","B","N","M"],
+    ["Space","Backspace"]
+];
+
+
+/* ============================================================
+   STATE
+============================================================ */
+
+const STORAGE_KEY = "xyz-tvos-state-v4";
+
+const DEFAULT_STATE = {
+    version: 4,
+
+    installedApps: [
+        "youtube",
+        "spotify"
+    ],
+
+    currentPage: "home",
+
+    currentSetting: "network",
+
+    currentFilter: "All"
+};
+
+let state = loadState();
+
+let toastTimer = null;
+
+let lastFocusedElement = null;
+
+
+/* ============================================================
+   DOM HELPERS
+============================================================ */
+
+const $ = selector =>
+    document.querySelector(selector);
+
+const $$ = selector =>
+    Array.from(document.querySelectorAll(selector));
+
+
+/* ============================================================
+   UTILITY
+============================================================ */
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+function safeColor(value) {
+    if (
+        typeof value !== "string"
+    ) {
+        return "#263449";
+    }
+
+    return /^#[0-9a-f]{3,8}$/i.test(value)
+        ? value
+        : "#263449";
+}
+
+
+function isValidUrl(value) {
+    try {
+        const url = new URL(value);
+
+        return (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        );
+    } catch {
+        return false;
+    }
+}
+
+
+function formatBytes(bytes) {
+    if (
+        !bytes ||
+        bytes <= 0
+    ) {
+        return "0 B";
+    }
+
+    const units = [
+        "B",
+        "KB",
+        "MB",
+        "GB",
+        "TB"
+    ];
+
+    const index = Math.floor(
+        Math.log(bytes) /
+        Math.log(1024)
+    );
+
+    return (
+        bytes /
+        Math.pow(1024, index)
+    ).toFixed(1) +
+    " " +
+    units[index];
+}
+
+
+/* ============================================================
+   STORAGE
+============================================================ */
+
+function loadState() {
+    try {
+        const raw =
+            localStorage.getItem(STORAGE_KEY);
+
+        if (!raw) {
+            return {
+                ...DEFAULT_STATE
+            };
+        }
+
+        const parsed =
+            JSON.parse(raw);
+
+        if (
+            !parsed ||
+            typeof parsed !== "object"
+        ) {
+            return {
+                ...DEFAULT_STATE
+            };
+        }
+
+        const installedApps =
+            Array.isArray(parsed.installedApps)
+                ? parsed.installedApps.filter(
+                    id => Boolean(getApp(id))
+                )
+                : [...DEFAULT_STATE.installedApps];
+
+        return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            installedApps
+        };
+
+    } catch (error) {
+        console.warn(
+            "Could not load XYZ tvOS state:",
+            error
+        );
+
+        return {
+            ...DEFAULT_STATE
+        };
+    }
+}
+
+
+function saveState() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(state)
+        );
+    } catch (error) {
+        console.warn(
+            "Could not save XYZ tvOS state:",
+            error
+        );
+    }
+}
+
+
+/* ============================================================
+   APP HELPERS
+============================================================ */
+
+function getApp(id) {
+    return APP_CATALOG.find(
+        app => app.id === id
+    );
+}
+
+
+function isInstalled(id) {
+    return state.installedApps.includes(id);
+}
+
+
+/* ============================================================
+   APP MANAGEMENT
+============================================================ */
+
+function installApp(id) {
+    const app = getApp(id);
+
+    if (!app) {
+        return;
+    }
+
+    if (isInstalled(id)) {
+        showToast(
+            `${app.name} is already installed.`
+        );
+
+        return;
+    }
+
+    state.installedApps.push(id);
+
+    saveState();
+
+    renderAll();
+
+    showToast(
+        `${app.name} added to My Apps`
+    );
+}
+
+
+function removeApp(id) {
+    const app = getApp(id);
+
+    state.installedApps =
+        state.installedApps.filter(
+            appId => appId !== id
+        );
+
+    saveState();
+
+    renderAll();
+
+    showToast(
+        app
+            ? `${app.name} removed`
+            : "App removed"
+    );
+}
+
+
+function launchApp(app) {
+    if (!app) {
+        showToast(
+            "Application not found."
+        );
+
+        return;
+    }
+
+    if (!isValidUrl(app.url)) {
+        showToast(
+            "This application has an invalid URL."
+        );
+
+        return;
+    }
+
+    window.location.assign(app.url);
+}
+
+
+/* ============================================================
+   APP CARD
+============================================================ */
+
+function createAppCard(app) {
+    const card =
+        document.createElement("article");
+
+    card.className = "app-card";
+
+    card.tabIndex = 0;
+
+    const installed =
+        isInstalled(app.id);
+
+    const icon =
+        document.createElement("div");
+
+    icon.className = "app-icon";
+
+    icon.style.background =
+        safeColor(app.color);
+
+    icon.textContent =
+        app.name
+            .substring(0, 1)
+            .toUpperCase();
+
+
+    const name =
+        document.createElement("div");
+
+    name.className = "app-name";
+
+    name.textContent =
+        app.name;
+
+
+    const category =
+        document.createElement("div");
+
+    category.className =
+        "app-category";
+
+    category.textContent =
+        app.category;
+
+
+    const description =
+        document.createElement("div");
+
+    description.className =
+        "app-description";
+
+    description.textContent =
+        app.description;
+
+
+    card.append(
+        icon,
+        name,
+        category,
+        description
+    );
+
+
+    if (installed) {
+        const badge =
+            document.createElement("span");
+
+        badge.className = "badge";
+
+        badge.textContent =
+            "Installed";
+
+        card.appendChild(badge);
+    }
+
+
+    const actions =
+        document.createElement("div");
+
+    actions.className =
+        "app-actions";
+
+
+    const primary =
+        document.createElement("button");
+
+    primary.className =
+        "app-action primary-app-action";
+
+    primary.textContent =
+        installed
+            ? "Open"
+            : "Install";
+
+    primary.addEventListener(
+        "click",
+        () => {
+            if (isInstalled(app.id)) {
+                launchApp(app);
+            } else {
+                installApp(app.id);
+            }
+        }
+    );
+
+
+    actions.appendChild(primary);
+
+
+    if (installed) {
+        const remove =
+            document.createElement("button");
+
+        remove.className =
+            "app-action remove";
+
+        remove.textContent =
+            "Remove";
+
+        remove.addEventListener(
+            "click",
+            event => {
+                event.stopPropagation();
+
+                removeApp(app.id);
+            }
+        );
+
+        actions.appendChild(remove);
+    }
+
+
+    card.appendChild(actions);
+
+
+    card.addEventListener(
+        "keydown",
+        event => {
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
+
+                primary.click();
+            }
+        }
+    );
+
+
+    return card;
+}
+
+
+/* ============================================================
+   HOME
+============================================================ */
+
+function renderHomeApps() {
+    const row =
+        $("#homeApps");
+
+    if (!row) {
+        return;
+    }
+
+    row.replaceChildren();
+
+    const apps =
+        state.installedApps
+            .map(getApp)
+            .filter(Boolean);
+
+
+    if (!apps.length) {
+        const empty =
+            document.createElement("div");
+
+        empty.className =
+            "empty";
+
+        empty.textContent =
+            "No apps yet — open the App Store to add some.";
+
+        row.appendChild(empty);
+
+        return;
+    }
+
+
+    apps.forEach(app => {
+        const button =
+            document.createElement("button");
+
+        button.className =
+            "home-app";
+
+        button.textContent =
+            app.name;
+
+        button.style.background =
+            safeColor(app.color);
+
+        button.setAttribute(
+            "aria-label",
+            `Open ${app.name}`
+        );
+
+        button.addEventListener(
+            "click",
+            () => launchApp(app)
+        );
+
+        row.appendChild(button);
+    });
+}
+
+
+/* ============================================================
+   INSTALLED APPS
+============================================================ */
+
+function renderInstalled() {
+    const grid =
+        $("#installedGrid");
+
+    if (!grid) {
+        return;
+    }
+
+    grid.replaceChildren();
+
+    const apps =
+        state.installedApps
+            .map(getApp)
+            .filter(Boolean);
+
+
+    if (!apps.length) {
+        const empty =
+            document.createElement("div");
+
+        empty.className =
+            "empty";
+
+        empty.innerHTML =
+            "No applications installed yet.<br>" +
+            "Go to the App Store to add your first apps.";
+
+        grid.appendChild(empty);
+
+        return;
+    }
+
+
+    apps.forEach(app => {
+        grid.appendChild(
+            createAppCard(app)
+        );
+    });
+}
+
+
+/* ============================================================
+   APP STORE
+============================================================ */
+
+function renderStore() {
+    const grid =
+        $("#storeGrid");
+
+    const filters =
+        $("#storeFilters");
+
+    if (!grid || !filters) {
+        return;
+    }
+
+    grid.replaceChildren();
+
+    filters.replaceChildren();
+
+
+    const categories = [
+        "All",
+        ...new Set(
+            APP_CATALOG.map(
+                app => app.category
+            )
+        )
+    ];
+
+
+    categories.forEach(category => {
+        const button =
+            document.createElement("button");
+
+        button.className =
+            "filter-btn" +
+            (
+                category === state.currentFilter
+                    ? " active"
+                    : ""
+            );
+
+        button.textContent =
+            category;
+
+        button.addEventListener(
+            "click",
+            () => {
+                state.currentFilter =
+                    category;
+
+                saveState();
+
+                renderStore();
+            }
+        );
+
+        filters.appendChild(button);
+    });
+
+
+    const apps =
+        state.currentFilter === "All"
+            ? APP_CATALOG
+            : APP_CATALOG.filter(
+                app =>
+                    app.category ===
+                    state.currentFilter
+            );
+
+
+    apps.forEach(app => {
+        grid.appendChild(
+            createAppCard(app)
+        );
+    });
+}
+
+
+/* ============================================================
+   SETTINGS
+============================================================ */
+
+function renderSettings(setting) {
+    state.currentSetting =
+        setting;
+
+    $$(".settings-menu button")
+        .forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.setting ===
+                setting
+            );
+        });
+
+
+    if (setting === "network") {
+        renderNetworkSettings();
+
+    } else if (setting === "display") {
+        renderDisplaySettings();
+
+    } else if (setting === "system") {
+        renderSystemSettings();
+
+    } else {
+        renderAboutSettings();
+    }
+
+    saveState();
+}
+
+
+/* =========================
+   NETWORK
+========================= */
+
+function renderNetworkSettings() {
+    const panel =
+        $("#settingsPanel");
+
+    panel.innerHTML = `
+        <h2>Network</h2>
+
+        <p class="setting-description">
+            Browsers cannot scan nearby Wi-Fi networks
+            or configure system networking directly.
+            XYZ tvOS stays honest about this limitation.
+        </p>
+
+        <div class="info-block">
+            <strong>Browser capability</strong>
+            ${
+                "connection" in navigator
+                    ? "Limited connection information is available, but SSIDs and passwords are not exposed."
+                    : "Wi-Fi scanning is not available in the browser."
+            }
+        </div>
+
+        <div class="info-block">
+            <strong>Internet status</strong>
+            ${
+                navigator.onLine
+                    ? "Online"
+                    : "Offline"
+            }
+        </div>
+
+        <div class="actions">
+
+            <button
+                class="primary-button"
+                id="browserNetworkButton">
+                Test Connection
+            </button>
+
+            <button
+                class="secondary-button"
+                id="refreshNetworkButton">
+                Refresh
+            </button>
+
+        </div>
+    `;
+
+
+    $("#browserNetworkButton")
+        .addEventListener(
+            "click",
+            () => {
+                showToast(
+                    navigator.onLine
+                        ? "Browser reports an active connection."
+                        : "Browser reports offline."
+                );
+            }
+        );
+
+
+    $("#refreshNetworkButton")
+        .addEventListener(
+            "click",
+            renderNetworkSettings
+        );
+}
+
+
+/* =========================
+   DISPLAY
+========================= */
+
+function renderDisplaySettings() {
+    const panel =
+        $("#settingsPanel");
+
+    panel.innerHTML = `
+        <h2>Display</h2>
+
+        <p class="setting-description">
+            Preview different resolutions.
+            This only scales the UI preview —
+            it does not change the actual HDMI output.
+        </p>
+
+        <div
+            class="display-preview"
+            id="displayPreview">
+
+            <div>
+
+                <div
+                    class="preview-resolution"
+                    id="previewResolution">
+                    1920 × 1080
+                </div>
+
+                <div
+                    class="preview-label">
+                    1080p preview
+                </div>
+
+            </div>
+
+        </div>
+
+        <div
+            class="resolution-grid"
+            id="resolutionGrid">
+        </div>
+    `;
+
+
+    const grid =
+        $("#resolutionGrid");
+
+
+    RESOLUTIONS.forEach(
+        resolution => {
+
+            const button =
+                document.createElement("button");
+
+            button.className =
+                "resolution-button";
+
+            button.innerHTML = `
+                <strong>
+                    ${escapeHtml(resolution.name)}
+                </strong>
+
+                <small>
+                    ${resolution.width}
+                    ×
+                    ${resolution.height}
+                </small>
+            `;
+
+            button.addEventListener(
+                "click",
+                () =>
+                    previewResolution(
+                        resolution,
+                        button
+                    )
+            );
+
+            grid.appendChild(button);
+        }
+    );
+
+
+    const first =
+        grid.querySelector(
+            ".resolution-button"
+        );
+
+    if (first) {
+        previewResolution(
+            RESOLUTIONS[0],
+            first
+        );
+    }
+}
+
+
+function previewResolution(
+    resolution,
+    button
+) {
+    $$(".resolution-button")
+        .forEach(
+            item =>
+                item.classList.remove(
+                    "active"
+                )
+        );
+
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+
+    const preview =
+        $("#displayPreview");
+
+    const text =
+        $("#previewResolution");
+
+
+    if (!preview || !text) {
+        return;
+    }
+
+
+    text.textContent =
+        `${resolution.width} × ${resolution.height}`;
+
+
+    const label =
+        preview.querySelector(
+            ".preview-label"
+        );
+
+    if (label) {
+        label.textContent =
+            `${resolution.name} preview`;
+    }
+
+
+    const scale =
+        Math.min(
+            1.35,
+            Math.max(
+                0.72,
+                resolution.width / 3840
+            )
+        );
+
+
+    preview.style.transform =
+        `scale(${scale})`;
+
+
+    showToast(
+        `${resolution.name} preview selected`
+    );
+}
+
+
+/* =========================
+   SYSTEM
+========================= */
+
+async function renderSystemSettings() {
+    const panel =
+        $("#settingsPanel");
+
+    let storageText =
+        "Unavailable";
+
+
+    try {
+        if (
+            navigator.storage &&
+            navigator.storage.estimate
+        ) {
+            const estimate =
+                await navigator.storage.estimate();
+
+            if (estimate.quota) {
+                storageText =
+                    formatBytes(
+                        estimate.quota
+                    );
+            }
+        }
+    } catch {
+        /* Storage API unavailable */
+    }
+
+
+    panel.innerHTML = `
+        <h2>System</h2>
+
+        <div class="info-block">
+            <strong>Platform</strong>
+            Browser-based XYZ tvOS
+        </div>
+
+        <div class="info-block">
+            <strong>Screen</strong>
+            ${window.screen.width}
+            ×
+            ${window.screen.height}
+            <br>
+            Pixel ratio:
+            ${window.devicePixelRatio}
+        </div>
+
+        <div class="info-block">
+            <strong>Browser</strong>
+            ${escapeHtml(
+                navigator.userAgent
+            )}
+        </div>
+
+        <div class="info-block">
+            <strong>Storage quota</strong>
+            ${storageText}
+        </div>
+
+        <div
+            class="actions"
+            style="margin-top:18px">
+
+            <button
+                class="secondary-button"
+                id="clearAppsButton">
+                Reset Installed Apps
+            </button>
+
+            <button
+                class="secondary-button"
+                id="fullscreenButton">
+                Enter Fullscreen
+            </button>
+
+        </div>
+    `;
+
+
+    $("#clearAppsButton")
+        .addEventListener(
+            "click",
+            resetInstalledApps
+        );
+
+
+    $("#fullscreenButton")
+        .addEventListener(
+            "click",
+            enterFullscreen
+        );
+}
+
+
+function resetInstalledApps() {
+    const confirmed =
+        window.confirm(
+            "Remove all installed apps?"
+        );
+
+    if (!confirmed) {
+        return;
+    }
+
+    state.installedApps = [];
+
+    saveState();
+
+    renderAll();
+
+    showToast(
+        "Installed apps reset"
+    );
+}
+
+
+async function enterFullscreen() {
+    if (
+        !document.documentElement
+            .requestFullscreen
+    ) {
+        showToast(
+            "Fullscreen is not supported."
+        );
+
+        return;
+    }
+
+    try {
+        await document.documentElement
+            .requestFullscreen();
+
+    } catch {
+        showToast(
+            "Fullscreen was blocked."
+        );
+    }
+}
+
+
+/* =========================
+   ABOUT
+========================= */
+
+function renderAboutSettings() {
+    $("#settingsPanel").innerHTML = `
+        <h2>About XYZ tvOS</h2>
+
+        <p class="setting-description">
+            A lightweight TV interface designed
+            for large screens and Raspberry Pi
+            style setups.
+        </p>
+
+        <div class="info-block">
+            <strong>Architecture</strong>
+            Single HTML file
+        </div>
+
+        <div class="info-block">
+            <strong>Apps</strong>
+            Real web destinations,
+            not simulated screens
+        </div>
+
+        <div class="info-block">
+            <strong>Limitations</strong>
+            Browser security prevents direct
+            control of system networking,
+            HDMI modes and other OS-level features.
+        </div>
+
+        <div class="info-block">
+            <strong>Application state</strong>
+            Stored locally in this browser
+            using localStorage.
+        </div>
+    `;
+}
+
+
+/* ============================================================
+   SEARCH
+============================================================ */
+
+function openSearch() {
+    lastFocusedElement =
+        document.activeElement;
+
+    const modal =
+        $("#searchModal");
+
+    modal.classList.add("open");
+
+    $("#searchInput").value = "";
+
+    renderSearchResults(
+        APP_CATALOG
+    );
+
+    requestAnimationFrame(
+        () => $("#searchInput").focus()
+    );
+}
+
+
+function closeSearch() {
+    $("#searchModal")
+        .classList.remove("open");
+
+    restoreFocus();
+}
+
+
+function renderSearchResults(
+    results
+) {
+    const container =
+        $("#searchResults");
+
+    container.replaceChildren();
+
+
+    if (!results.length) {
+        const empty =
+            document.createElement("div");
+
+        empty.className =
+            "empty";
+
+        empty.textContent =
+            "No applications found.";
+
+        container.appendChild(empty);
+
+        return;
+    }
+
+
+    results.forEach(app => {
+        const button =
+            document.createElement("button");
+
+        button.className =
+            "search-result";
+
+        const title =
+            document.createElement("strong");
+
+        title.textContent =
+            app.name;
+
+        const category =
+            document.createElement("small");
+
+        category.textContent =
+            app.category;
+
+        button.appendChild(title);
+
+        button.appendChild(
+            document.createElement("br")
+        );
+
+        button.appendChild(category);
+
+
+        button.addEventListener(
+            "click",
+            () => {
+                closeSearch();
+                launchApp(app);
+            }
+        );
+
+
+        container.appendChild(button);
+    });
+}
+
+
+/* ============================================================
+   WIFI MODAL
+============================================================ */
+
+function openWifiModal() {
+    lastFocusedElement =
+        document.activeElement;
+
+    $("#wifiModalDescription")
+        .textContent =
+        "A browser cannot configure the device's Wi-Fi. " +
+        "This interface is prepared for a future Raspberry Pi backend.";
+
+    $("#wifiPassword").value = "";
+
+    buildTVKeyboard();
+
+    $("#wifiModal")
+        .classList.add("open");
+
+    requestAnimationFrame(
+        () =>
+            $("#wifiPassword").focus()
+    );
+}
+
+
+function closeWifiModal() {
+    $("#wifiModal")
+        .classList.remove("open");
+
+    restoreFocus();
+}
+
+
+/* ============================================================
+   TV KEYBOARD
+============================================================ */
+
+function buildTVKeyboard() {
+    const keyboard =
+        $("#tvKeyboard");
+
+    keyboard.replaceChildren();
+
+
+    KEYBOARD_ROWS.forEach(row => {
+        const rowElement =
+            document.createElement("div");
+
+        rowElement.className =
+            "key-row";
+
+
+        row.forEach(key => {
+            const button =
+                document.createElement("button");
+
+            button.className =
+                "key" +
+                (
+                    key === "Space" ||
+                    key === "Backspace"
+                        ? " wide"
+                        : ""
+                );
+
+            button.textContent =
+                key;
+
+            button.addEventListener(
+                "click",
+                () =>
+                    typeKeyboardKey(key)
+            );
+
+            rowElement.appendChild(button);
+        });
+
+
+        keyboard.appendChild(
+            rowElement
+        );
+    });
+}
+
+
+function typeKeyboardKey(key) {
+    const input =
+        $("#wifiPassword");
+
+    if (key === "Backspace") {
+        input.value =
+            input.value.slice(0, -1);
+
+        input.focus();
+
+        return;
+    }
+
+    if (key === "Space") {
+        input.value += " ";
+
+        input.focus();
+
+        return;
+    }
+
+    input.value +=
+        key.toLowerCase();
+
+    input.focus();
+}
+
+
+/* ============================================================
+   FOCUS
+============================================================ */
+
+function restoreFocus() {
+    if (
+        lastFocusedElement &&
+        document.contains(
+            lastFocusedElement
+        )
+    ) {
+        lastFocusedElement.focus();
+    }
+
+    lastFocusedElement = null;
+}
+
+
+function getFocusableElements() {
+    const activePage =
+        document.querySelector(
+            ".page.active"
+        );
+
+    if (!activePage) {
+        return [];
+    }
+
+
+    return Array.from(
+        activePage.querySelectorAll(
+            "button:not([disabled]), " +
+            "input:not([disabled]), " +
+            ".app-card"
+        )
+    ).filter(element => {
+
+        const style =
+            getComputedStyle(element);
+
+        return (
+            style.display !== "none" &&
+            style.visibility !== "hidden"
+        );
+    });
+}
+
+
+/*
+ * TV navigation based on the visual
+ * position of elements rather than simply
+ * following DOM order.
+ */
+function moveFocus(direction) {
+    const elements =
+        getFocusableElements();
+
+    if (!elements.length) {
+        return;
+    }
+
+
+    const current =
+        document.activeElement;
+
+
+    if (!elements.includes(current)) {
+        elements[0].focus();
+
+        return;
+    }
+
+
+    const currentRect =
+        current.getBoundingClientRect();
+
+    const currentX =
+        currentRect.left +
+        currentRect.width / 2;
+
+    const currentY =
+        currentRect.top +
+        currentRect.height / 2;
+
+
+    const candidates =
+        elements.filter(
+            element =>
+                element !== current
+        );
+
+
+    let best = null;
+
+    let bestScore =
+        Number.POSITIVE_INFINITY;
+
+
+    candidates.forEach(element => {
+        const rect =
+            element.getBoundingClientRect();
+
+        const x =
+            rect.left +
+            rect.width / 2;
+
+        const y =
+            rect.top +
+            rect.height / 2;
+
+
+        const dx =
+            x - currentX;
+
+        const dy =
+            y - currentY;
+
+
+        let valid = false;
+
+        let primaryDistance;
+
+        let secondaryDistance;
+
+
+        if (direction === "ArrowRight") {
+            valid = dx > 5;
+
+            primaryDistance = dx;
+            secondaryDistance = Math.abs(dy);
+
+        } else if (direction === "ArrowLeft") {
+            valid = dx < -5;
+
+            primaryDistance = Math.abs(dx);
+            secondaryDistance = Math.abs(dy);
+
+        } else if (direction === "ArrowDown") {
+            valid = dy > 5;
+
+            primaryDistance = dy;
+            secondaryDistance = Math.abs(dx);
+
+        } else {
+            valid = dy < -5;
+
+            primaryDistance = Math.abs(dy);
+            secondaryDistance = Math.abs(dx);
+        }
+
+
+        if (!valid) {
+            return;
+        }
+
+
+        /*
+         * Prefer elements that are close
+         * in the direction pressed, while
+         * still considering perpendicular
+         * distance.
+         */
+        const score =
+            primaryDistance +
+            secondaryDistance * 1.7;
+
+
+        if (score < bestScore) {
+            bestScore = score;
+            best = element;
+        }
+    });
+
+
+    if (!best) {
+        /*
+         * If there isn't an element in the
+         * requested direction, wrap around.
+         */
+        const index =
+            elements.indexOf(current);
+
+        if (
+            direction === "ArrowRight" ||
+            direction === "ArrowDown"
+        ) {
+            best =
+                elements[
+                    (index + 1) %
+                    elements.length
+                ];
+        } else {
+            best =
+                elements[
+                    (
+                        index -
+                        1 +
+                        elements.length
+                    ) %
+                    elements.length
+                ];
+        }
+    }
+
+
+    if (best) {
+        best.focus();
+
+        best.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "nearest"
+        });
+    }
+}
+
+
+/* ============================================================
+   TOAST
+============================================================ */
+
+function showToast(message) {
+    const toast =
+        $("#toast");
+
+    toast.textContent =
+        message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer =
+        setTimeout(
+            () =>
+                toast.classList.remove(
+                    "show"
+                ),
+            2800
+        );
+}
+
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+
+function showPage(name) {
+    const validPages = [
+        "home",
+        "apps",
+        "store",
+        "settings"
+    ];
+
+    if (!validPages.includes(name)) {
+        name = "home";
+    }
+
+
+    state.currentPage =
+        name;
+
+    saveState();
+
+
+    $$(".page").forEach(
+        page =>
+            page.classList.remove(
+                "active"
+            )
+    );
+
+
+    const page =
+        document.getElementById(
+            `${name}Page`
+        );
+
+
+    if (page) {
+        page.classList.add("active");
+    }
+
+
+    $$(".nav-button")
+        .forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.page ===
+                name
+            );
+        });
+
+
+    if (name === "store") {
+        renderStore();
+    }
+
+
+    if (name === "apps") {
+        renderInstalled();
+    }
+
+
+    if (name === "settings") {
+        renderSettings(
+            state.currentSetting
+        );
+    }
+}
+
+
+/* ============================================================
+   RENDER
+============================================================ */
+
+function renderAll() {
+    renderHomeApps();
+    renderInstalled();
+    renderStore();
+
+    if (
+        state.currentPage ===
+        "settings"
+    ) {
+        renderSettings(
+            state.currentSetting
+        );
+    }
+}
+
+
+/* ============================================================
+   EVENT LISTENERS
+============================================================ */
+
+$$(".nav-button")
+    .forEach(button => {
+        button.addEventListener(
+            "click",
+            () =>
+                showPage(
+                    button.dataset.page
+                )
+        );
+    });
+
+
+$$("[data-setting]")
+    .forEach(button => {
+        button.addEventListener(
+            "click",
+            () => {
+                renderSettings(
+                    button.dataset.setting
+                );
+            }
+        );
+    });
+
+
+$("#homeStoreButton")
+    .addEventListener(
+        "click",
+        () =>
+            showPage("store")
+    );
+
+
+$("#homeSettingsButton")
+    .addEventListener(
+        "click",
+        () =>
+            showPage("settings")
+    );
+
+
+$("#searchButton")
+    .addEventListener(
+        "click",
+        openSearch
+    );
+
+
+$("#wifiHeaderButton")
+    .addEventListener(
+        "click",
+        openWifiModal
+    );
+
+
+$("#profileButton")
+    .addEventListener(
+        "click",
+        () =>
+            showToast(
+                "Profile system coming in a future update."
+            )
+    );
+
+
+$("#closeSearchButton")
+    .addEventListener(
+        "click",
+        closeSearch
+    );
+
+
+$("#closeWifiButton")
+    .addEventListener(
+        "click",
+        closeWifiModal
+    );
+
+
+$("#clearWifiPassword")
+    .addEventListener(
+        "click",
+        () => {
+            $("#wifiPassword").value = "";
+
+            $("#wifiPassword").focus();
+        }
+    );
+
+
+$("#connectWifiButton")
+    .addEventListener(
+        "click",
+        () => {
+            showToast(
+                "A standalone HTML file cannot configure system Wi-Fi."
+            );
+        }
+    );
+
+
+/* Search */
+
+$("#searchInput")
+    .addEventListener(
+        "input",
+        event => {
+            const query =
+                event.target.value
+                    .trim()
+                    .toLowerCase();
+
+
+            const results =
+                APP_CATALOG.filter(
+                    app => {
+
+                        if (!query) {
+                            return true;
+                        }
+
+                        return (
+                            app.name
+                                .toLowerCase()
+                                .includes(query) ||
+
+                            app.category
+                                .toLowerCase()
+                                .includes(query) ||
+
+                            app.description
+                                .toLowerCase()
+                                .includes(query)
+                        );
+                    }
+                );
+
+
+            renderSearchResults(
+                results
+            );
+        }
+    );
+
+
+/* Modal backdrop */
+
+$$(".modal-backdrop")
+    .forEach(backdrop => {
+
+        backdrop.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target !==
+                    backdrop
+                ) {
+                    return;
+                }
+
+                backdrop.classList.remove(
+                    "open"
+                );
+
+                restoreFocus();
+            }
+        );
+    });
+
+
+/* Network */
+
+window.addEventListener(
+    "online",
+    () =>
+        showToast(
+            "Network connection detected."
+        )
+);
+
+
+window.addEventListener(
+    "offline",
+    () =>
+        showToast(
+            "Network connection lost."
+        )
+);
+
+
+/* ============================================================
+   KEYBOARD / REMOTE CONTROL
+============================================================ */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        /*
+         * Escape closes modal.
+         */
+        if (
+            event.key === "Escape"
+        ) {
+            const openModal =
+                $(".modal-backdrop.open");
+
+            if (openModal) {
+                openModal.classList.remove(
+                    "open"
+                );
+
+                restoreFocus();
+            }
+
+            return;
+        }
+
+
+        /*
+         * Home button.
+         */
+        if (
+            event.key === "Home"
+        ) {
+            showPage("home");
+
+            return;
+        }
+
+
+        /*
+         * Don't intercept keyboard
+         * navigation while typing.
+         */
+        const tag =
+            document.activeElement
+                ?.tagName;
+
+
+        if (
+            tag === "INPUT" ||
+            tag === "TEXTAREA"
+        ) {
+            return;
+        }
+
+
+        /*
+         * TV directional navigation.
+         */
+        if (
+            [
+                "ArrowUp",
+                "ArrowDown",
+                "ArrowLeft",
+                "ArrowRight"
+            ].includes(event.key)
+        ) {
+            event.preventDefault();
+
+            moveFocus(
+                event.key
+            );
+
+            return;
+        }
+
+
+        /*
+         * Enter / OK button.
+         */
+        if (
+            event.key === "Enter"
+        ) {
+            const active =
+                document.activeElement;
+
+            if (
+                active &&
+                typeof active.click ===
+                "function"
+            ) {
+                event.preventDefault();
+
+                active.click();
+            }
+        }
+    }
+);
+
+
+/* ============================================================
+   INITIALIZATION
+============================================================ */
+
+function initialize() {
+    buildTVKeyboard();
+
+    renderAll();
+
+    showPage(
+        state.currentPage
+    );
+
+
+    /*
+     * Put initial focus on the
+     * active navigation button.
+     */
+    const activeNav =
+        document.querySelector(
+            `.nav-button[data-page="${state.currentPage}"]`
+        );
+
+
+    if (activeNav) {
+        requestAnimationFrame(
+            () =>
+                activeNav.focus()
+        );
+    }
+}
+
+
+initialize();
+
+</script>
+
+</body>
+</html>
